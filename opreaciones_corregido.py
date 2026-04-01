@@ -1,6 +1,6 @@
 import numpy as np
 import csv
-
+import math
 def con_ang_rates_to_euler(rates, time, phi0_deg, theta0_deg, psi0_deg):
     """Integra tasas angulares (p,q,r) → ángulos de Euler (phi, theta, psi) en radianes"""
     euler = []
@@ -60,7 +60,44 @@ def DCM_list(euler_ang_rad):
     
     return np.array(DCMs)
 
-
+def quaternion(DCMs):
+    theta_quater = []
+    correc_for_quater = []
+    for i in range(len(DCMs)):
+        C_nb = DCMs[i]
+        qs = math.sqrt(1/4 * (1 + C_nb[0][0] + C_nb[1][1] + C_nb[2][2]))
+        qx = math.sqrt(1/4 * (1 + C_nb[0][0] - C_nb[1][1] - C_nb[2][2]))
+        qy = math.sqrt(1/4 * (1 - C_nb[0][0] + C_nb[1][1] - C_nb[2][2]))
+        qz = math.sqrt(1/4 * (1 - C_nb[0][0] - C_nb[1][1] + C_nb[2][2]))
+        if qs>qx and qs>qy and qs>qz:
+            q_s = qs
+            q_x = (C_nb[1][2] - C_nb[2][1]) / (4 * qs)
+            q_y = (C_nb[2][0] - C_nb[0][2]) / (4 * qs)
+            q_z = (C_nb[0][1] - C_nb[1][0]) / (4 * qs)
+        elif qx>qs and qx>qy and qx>qz:
+            q_s = (C_nb[1][2] - C_nb[2][1]) / (4 * qx)
+            q_x = qx
+            q_y = (C_nb[0][1] - C_nb[1][0]) / (4 * qx)
+            q_z = (C_nb[2][0] - C_nb[0][2]) / (4 * qx)
+        elif qy>qs and qy>qx and qy>qz:
+            q_s = (C_nb[2][0] - C_nb[0][2]) / (4 * qy)
+            q_x = (C_nb[0][1] - C_nb[1][0]) / (4 * qy)
+            q_y = qy
+            q_z = (C_nb[1][2] - C_nb[2][1]) / (4 * qy)
+        else:
+            q_s = (C_nb[0][1] - C_nb[1][0]) / (4 * qz)
+            q_x = (C_nb[2][0] - C_nb[0][2]) / (4 * qz)
+            q_y = (C_nb[1][2] - C_nb[2][1]) / (4 * qz)
+            q_z = qz
+        theta = 2 * math.acos(q_s)
+        theta_quater.append(theta)
+        ct = 1/(math.sin(theta/2))
+        vx = q_x * ct
+        vy = q_y * ct
+        vz = q_z *ct
+        correc_for_quater.append([vx, vy, vz])
+    return (correc_for_quater)
+.....
 def positions(pn0, pe0, h0, accel_body, t, DCM_list, ang_euler, ang_rates):
     """Integra aceleración → velocidad → posición en NED"""
     pos = []

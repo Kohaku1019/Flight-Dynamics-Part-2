@@ -46,7 +46,7 @@ euler_ang_rad = op.con_ang_rates_to_euler(angular_rates, t, phi0, theta0, psi0)
 
 # Matriz DCM (body to NED)
 DCM_list = op.DCM_list(euler_ang_rad)
-
+quaternion = op.quaternion(DCM_list)
 # Cálculo de posiciones y velocidades
 vec_pos = op.positions(pn0, pe0, h0, acceleration_body, t, DCM_list, euler_ang_rad, angular_rates)
 
