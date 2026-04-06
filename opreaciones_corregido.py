@@ -97,7 +97,6 @@ def quaternion(DCMs):
         vz = q_z *ct
         correc_for_quater.append([vx, vy, vz])
     return (correc_for_quater)
-.....
 def positions(pn0, pe0, h0, accel_body, t, DCM_list, ang_euler, ang_rates):
     """Integra aceleración → velocidad → posición en NED"""
     pos = []

@@ -1,7 +1,7 @@
 import csv
 import numpy as np
 import opreaciones_corregido as op
-import graficar as gr
+import animador as gr
 
 def datos_imu(nombre_archivo="tello_imu_example.csv"):
     with open(nombre_archivo, "r", newline="") as archivo_csv:
@@ -53,4 +53,4 @@ vec_pos = op.positions(pn0, pe0, h0, acceleration_body, t, DCM_list, euler_ang_r
 # Guardar y visualizar
 op.guardar_csv(vec_pos, "flight_data.csv")
 
-
+gr.grafica()
